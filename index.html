@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기억을 디자인하다 - AI 기반 사운드북 프로토타입</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
+      background: #f6f2ea;
+      color: #2c2c2c;
+      line-height: 1.6;
+    }
+    header {
+      padding: 42px 20px 30px;
+      text-align: center;
+      background: linear-gradient(135deg, #f8ead7, #edf3ef);
+      border-bottom: 1px solid #e0d6c6;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: -0.04em;
+    }
+    header p {
+      margin: 10px auto 0;
+      max-width: 760px;
+      font-size: 16px;
+      color: #5b5b5b;
+    }
+    main {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 20px 48px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .card {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid #e5ddcf;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(74, 55, 36, 0.08);
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    textarea, select, input {
+      width: 100%;
+      border: 1px solid #d4c8b8;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      background: #fffdf9;
+      color: #333;
+    }
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .primary {
+      margin-top: 16px;
+      width: 100%;
+      background: #264b3a;
+      color: white;
+    }
+    .primary:hover { transform: translateY(-1px); background: #1e3d2f; }
+    .secondary {
+      background: #efe5d5;
+      color: #3d3125;
+      margin-right: 8px;
+      margin-top: 10px;
+    }
+    .danger {
+      background: #f3d9d4;
+      color: #7b2e25;
+      margin-top: 10px;
+    }
+    .tagWrap { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+    .tag {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #eef4f0;
+      color: #23513d;
+      border: 1px solid #cde1d6;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .sound {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 16px;
+      background: #fff8ec;
+      border: 1px solid #ead9bd;
+      margin-bottom: 10px;
+    }
+    .sound b { display: block; }
+    .sound span { font-size: 13px; color: #6b6259; }
+    .playBtn {
+      min-width: 78px;
+      padding: 9px 12px;
+      background: #e99b53;
+      color: white;
+    }
+    .question {
+      padding: 14px;
+      border-left: 5px solid #8ab39c;
+      background: #f2f7f4;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .archiveItem {
+      padding: 14px;
+      border-radius: 16px;
+      background: #f7f4ee;
+      border: 1px solid #e5ddcf;
+      margin-bottom: 10px;
+    }
+    .archiveItem small { color: #777; }
+    .empty {
+      color: #777;
+      font-size: 14px;
+      padding: 10px 0;
+    }
+    .process {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .step {
+      background: #f4f7f1;
+      border: 1px solid #dce8d6;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .note {
+      font-size: 13px;
+      color: #666;
+      margin-top: 10px;
+    }
+    footer {
+      text-align: center;
+      color: #777;
+      font-size: 13px;
+      padding: 24px;
+    }
+    @media (max-width: 850px) {
+      .grid { grid-template-columns: 1fr; }
+      .process { grid-template-columns: 1fr 1fr; }
+      header h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>기억을 디자인하다</h1>
+    <p>시니어 인지 지원을 위한 AI 기반 예술융합 사운드북 프로토타입</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>AI 기억 회상 프로세스</h2>
+      <div class="process">
+        <div class="step">1. 경험 입력</div>
+        <div class="step">2. 기억 단서 추출</div>
+        <div class="step">3. 장소·감정 분석</div>
+        <div class="step">4. 소리 추천</div>
+        <div class="step">5. 회상 질문</div>
+        <div class="step">6. 기억 아카이브</div>
+      </div>
+      <p class="note">※ 실제 AI API 대신, 보고서용 프로토타입에 맞게 키워드 기반 추천 로직으로 구현하였다. 향후 생성형 AI와 연동하면 개인화 정확도를 높일 수 있다.</p>
+    </section>
+
+    <div class="grid" style="margin-top:22px;">
+      <section class="card">
+        <h2>1. 기억 경험 입력</h2>
+        <label for="memoryInput">떠오르는 기억을 문장으로 적어 주세요.</label>
+        <textarea id="memoryInput" placeholder="예: 어릴 적 부산 영도에서 아버지와 자갈치시장에 자주 갔다. 바다 냄새와 시장 소리가 아직도 기억난다."></textarea>
+        <div class="row">
+          <div>
+            <label for="mood">현재 감정</label>
+            <select id="mood">
+              <option>그리움</option>
+              <option>기쁨</option>
+              <option>외로움</option>
+              <option>평온함</option>
+              <option>설렘</option>
+            </select>
+          </div>
+          <div>
+            <label for="agePeriod">기억 시기</label>
+            <select id="agePeriod">
+              <option>어린 시절</option>
+              <option>학창 시절</option>
+              <option>청년 시절</option>
+              <option>직장 생활</option>
+              <option>가족과의 시간</option>
+            </select>
+          </div>
+        </div>
+        <button class="primary" onclick="analyzeMemory()">AI 분석하기</button>
+      </section>
+
+      <section class="card">
+        <h2>2. AI 기억 단서 분석</h2>
+        <p class="empty" id="analysisEmpty">기억 문장을 입력하면 AI가 장소·인물·감정 단서를 추출합니다.</p>
+        <div id="analysisResult" style="display:none;">
+          <b>추출된 기억 단서</b>
+          <div class="tagWrap" id="tags"></div>
+          <b>해석 결과</b>
+          <p id="interpretation"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. 맞춤형 소리 추천</h2>
+        <p class="empty" id="soundEmpty">분석 결과에 따라 기억 회상을 돕는 소리를 추천합니다.</p>
+        <div id="soundList"></div>
+      </section>
+
+      <section class="card">
+        <h2>4. 기억 회상 유도 질문</h2>
+        <p class="empty" id="questionEmpty">AI가 기억을 더 구체적으로 떠올릴 수 있는 질문을 제공합니다.</p>
+        <div id="questionList"></div>
+        <label for="reflection" style="margin-top:14px;">떠오른 기억과 감정 기록</label>
+        <textarea id="reflection" placeholder="소리를 듣고 떠오른 기억이나 감정을 적어 주세요."></textarea>
+        <button class="secondary" onclick="saveArchive()">기억 아카이브에 저장</button>
+        <button class="danger" onclick="clearArchive()">아카이브 비우기</button>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:22px;">
+      <h2>5. 개인 기억 아카이브</h2>
+      <p class="note">사용자의 경험과 감정 기록을 저장하여 개인 맞춤형 기억 회상 콘텐츠로 축적하는 구조를 보여준다.</p>
+      <div id="archive"></div>
+    </section>
+  </main>
+
+  <footer>
+    시니어 인지 지원 · 감각 기반 UX · AI 사운드북 설계 프로토타입
+  </footer>
+
+  <script>
+    const soundMap = [
+      {keys:["부산","영도","바다","항구","자갈치","시장"], name:"파도와 항구 소리", desc:"바다·항구·시장 기억을 환기하는 청각 단서", freq:180, type:"wave"},
+      {keys:["강릉","해변","바다","여행","모래"], name:"파도와 갈매기 소리", desc:"여행과 젊은 날의 추억을 떠올리는 소리", freq:220, type:"wave"},
+      {keys:["전주","한옥","고향","마루","집"], name:"풍경과 바람 소리", desc:"고향과 가족 기억을 부드럽게 환기하는 소리", freq:330, type:"chime"},
+      {keys:["학교","학창","친구","운동장","교실"], name:"학교 종소리와 운동장 소리", desc:"학창 시절의 자전적 기억을 돕는 소리", freq:440, type:"bell"},
+      {keys:["가족","아버지","어머니","식사","집","자녀"], name:"식사 준비와 가족 대화 소리", desc:"가족 관계와 정서적 안정감을 연결하는 소리", freq:260, type:"home"},
+      {keys:["제주","오름","산","새","바람"], name:"새소리와 바람 소리", desc:"평온함과 치유 감정을 유도하는 자연 소리", freq:520, type:"nature"},
+      {keys:["지리산","밤","풀벌레","시골","정적"], name:"풀벌레와 밤의 정적", desc:"회상과 안정감을 돕는 조용한 자연 소리", freq:140, type:"night"},
+      {keys:["기차","역","서울","이사","출근"], name:"기차역 안내와 발걸음 소리", desc:"이동과 삶의 전환 기억을 떠올리는 소리", freq:300, type:"train"}
+    ];
+
+    let currentData = null;
+    let audioCtx = null;
+
+    function analyzeMemory() {
+      const text = document.getElementById("memoryInput").value.trim();
+      const mood = document.getElementById("mood").value;
+      const agePeriod = document.getElementById("agePeriod").value;
+
+      if (!text) {
+        alert("기억 문장을 먼저 입력해 주세요.");
+        return;
+      }
+
+      const tags = extractTags(text, mood, agePeriod);
+      const sounds = recommendSounds(tags, text);
+      const questions = makeQuestions(tags, sounds, mood);
+
+      currentData = { text, mood, agePeriod, tags, sounds, questions, date: new Date().toLocaleString() };
+
+      renderAnalysis(currentData);
+      renderSounds(sounds);
+      renderQuestions(questions);
+    }
+
+    function extractTags(text, mood, agePeriod) {
+      const base = [mood, agePeriod];
+      const candidates = ["부산","영도","자갈치","강릉","전주","제주","지리산","바다","시장","항구","학교","친구","가족","아버지","어머니","기차","여행","고향","집","어린 시절","학창 시절","직장","시골","밤"];
+      candidates.forEach(k => {
+        if (text.includes(k) && !base.includes(k)) base.push(k);
+      });
+      const words = text.split(/[\s,.!?，。]+/).filter(w => w.length >= 2 && w.length <= 8);
+      words.slice(0, 4).forEach(w => {
+        if (!base.includes(w)) base.push(w);
+      });
+      return [...new Set(base)].slice(0, 12);
+    }
+
+    function recommendSounds(tags, text) {
+      const scored = soundMap.map(s => {
+        let score = 0;
+        s.keys.forEach(k => {
+          if (tags.includes(k) || text.includes(k)) score += 2;
+        });
+        return {...s, score};
+      }).sort((a,b) => b.score - a.score);
+
+      let selected = scored.filter(s => s.score > 0).slice(0,3);
+      if (selected.length < 3) {
+        selected = [...selected, ...scored.filter(s => s.score === 0).slice(0, 3-selected.length)];
+      }
+      return selected;
+    }
+
+    function makeQuestions(tags, sounds, mood) {
+      const qs = [];
+      if (tags.includes("아버지") || tags.includes("어머니") || tags.includes("가족")) {
+        qs.push("가족과 함께했던 순간 중 가장 먼저 떠오르는 장면은 무엇인가요?");
+      }
+      if (tags.includes("부산") || tags.includes("영도") || tags.includes("강릉") || tags.includes("제주") || tags.includes("전주")) {
+        qs.push("그 장소에서 가장 자주 갔던 곳은 어디였나요?");
+      }
+      if (tags.includes("어린 시절") || tags.includes("학창 시절")) {
+        qs.push("그 시절의 나에게 가장 소중했던 사람이나 물건은 무엇이었나요?");
+      }
+      qs.push(`지금 느끼는 '${mood}'이라는 감정은 어떤 기억과 연결되어 있나요?`);
+      qs.push("이 소리를 들으며 가장 선명하게 떠오른 장면을 한 문장으로 적어 본다면 무엇인가요?");
+      return qs.slice(0,4);
+    }
+
+    function renderAnalysis(data) {
+      document.getElementById("analysisEmpty").style.display = "none";
+      document.getElementById("analysisResult").style.display = "block";
+      const tagBox = document.getElementById("tags");
+      tagBox.innerHTML = data.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+      document.getElementById("interpretation").innerText =
+        `입력된 경험에서 ${data.tags.slice(0,5).join(", ")} 등의 기억 단서를 추출하였다. AI는 이 단서를 바탕으로 장소·시기·감정 맥락을 분석하고, 기억 회상에 적합한 소리와 질문을 추천한다.`;
+    }
+
+    function renderSounds(sounds) {
+      document.getElementById("soundEmpty").style.display = "none";
+      const list = document.getElementById("soundList");
+      list.innerHTML = sounds.map((s, i) => `
+        <div class="sound">
+          <div>
+            <b>${escapeHtml(s.name)}</b>
+            <span>${escapeHtml(s.desc)}</span>
+          </div>
+          <button class="playBtn" onclick="playTone(${s.freq}, '${s.type}')">재생</button>
+        </div>
+      `).join("");
+    }
+
+    function renderQuestions(questions) {
+      document.getElementById("questionEmpty").style.display = "none";
+      const list = document.getElementById("questionList");
+      list.innerHTML = questions.map(q => `<div class="question">${escapeHtml(q)}</div>`).join("");
+    }
+
+    function playTone(freq, type) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const gain = audioCtx.createGain();
+      gain.connect(audioCtx.destination);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+      for (let i = 0; i < 3; i++) {
+        const osc = audioCtx.createOscillator();
+        osc.type = type === "bell" || type === "chime" ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq + i * 35, now);
+        if (type === "wave" || type === "nature") {
+          osc.frequency.linearRampToValueAtTime(freq + i * 35 + 25, now + 1.2);
+        }
+        osc.connect(gain);
+        osc.start(now + i * 0.08);
+        osc.stop(now + 1.4);
+      }
+    }
+
+    function saveArchive() {
+      if (!currentData) {
+        alert("먼저 AI 분석을 실행해 주세요.");
+        return;
+      }
+      const reflection = document.getElementById("reflection").value.trim();
+      const archive = JSON.parse(localStorage.getItem("memoryArchive") || "[]");
+      archive.unshift({...currentData, reflection});
+      localStorage.setItem("memoryArchive", JSON.stringify(archive));
+      document.getElementById("reflection").value = "";
+      renderArchive();
+    }
+
+    function renderArchive() {
+      const archive = JSON.parse(localStorage.getItem("memoryArchive") || "[]");
+      const box = document.getElementById("archive");
+      if (!archive.length) {
+        box.innerHTML = `<p class="empty">저장된 기억 기록이 없습니다.</p>`;
+        return;
+      }
+      box.innerHTML = archive.map(item => `
+        <div class="archiveItem">
+          <small>${escapeHtml(item.date)}</small>
+          <b style="display:block;margin:5px 0;">${escapeHtml(item.text)}</b>
+          <div class="tagWrap">${item.tags.slice(0,6).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+          <p><b>추천 소리:</b> ${item.sounds.map(s => s.name).join(", ")}</p>
+          <p><b>감정 기록:</b> ${escapeHtml(item.reflection || "기록 없음")}</p>
+        </div>
+      `).join("");
+    }
+
+    function clearArchive() {
+      if (confirm("저장된 기억 아카이브를 모두 삭제할까요?")) {
+        localStorage.removeItem("memoryArchive");
+        renderArchive();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+      }[m]));
+    }
+
+    renderArchive();
+  </script>
+</body>
+</html>
